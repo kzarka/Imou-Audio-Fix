@@ -1,0 +1,12 @@
+{
+  ".url": {
+    "SYNO.SDS.App.ImouAudioManager": {
+      "type": "url",
+      "icon": "images/icon_{0}.png",
+      "title": "Imou Audio Manager",
+      "desc": "Manage and configure Imou camera audio configurations",
+      "url": "/webman/3rdparty/ImouAudioControl/index.cgi",
+      "allUsers": true
+    }
+  }
+}

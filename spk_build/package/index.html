@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Imou Camera Manager</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --glass-bg: rgba(17, 24, 39, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-green: #10b981;
+      --accent-green-glow: rgba(16, 185, 129, 0.3);
+      --accent-orange: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-red-glow: rgba(239, 68, 68, 0.4);
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59, 130, 246, 0.4);
+      --shadow-main: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* Header Styling */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      width: 100%;
+      padding: 1.5rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-main);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand i {
+      font-size: 2rem;
+      color: var(--accent-orange);
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    .brand-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #f59e0b, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0f19;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-red-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Add Camera Panel */
+    .panel-add-camera {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-main);
+    }
+
+    .panel-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto;
+      gap: 15px;
+      align-items: end;
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .form-row button {
+        width: 100%;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-group input {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Cameras Section */
+    .cameras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .camera-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-main);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .camera-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-blue);
+    }
+
+    .camera-card.online::before {
+      background: var(--accent-green);
+    }
+
+    .camera-card.offline::before {
+      background: var(--accent-red);
+    }
+
+    .camera-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+    }
+
+    .camera-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .camera-ip {
+      font-family: monospace;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-badge.online {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 12px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .info-row span:last-child {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .card-actions button {
+      flex: 1;
+      padding: 0.5rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .btn-delete-icon {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      flex: 0 0 38px !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-delete-icon:hover {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-content {
+      background: #111827;
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .modal-backdrop.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    .modal-close:hover {
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 10px 0;
+    }
+
+    .config-profile {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .config-profile h4 {
+      font-size: 0.95rem;
+      color: var(--accent-orange);
+      margin-bottom: 4px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Loader */
+    .spinner {
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 2rem;
+      background: var(--glass-bg);
+      border: 1px dashed var(--glass-border);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      color: var(--glass-border);
+      margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+      font-family: 'Outfit', sans-serif;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    /* Codec badges */
+    .codec-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+    .codec-badge.codec-aac {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .codec-badge.codec-other {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-orange);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .codec-badge.none {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Camera snapshot viewport */
+    .camera-preview {
+      width: 100%;
+      height: 160px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--glass-border);
+    }
+
+    .camera-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .camera-card:hover .camera-preview img {
+      transform: scale(1.05);
+    }
+
+    .camera-preview .placeholder-icon {
+      position: absolute;
+      font-size: 3rem;
+      color: rgba(255, 255, 255, 0.1);
+      z-index: 1;
+      transition: color 0.3s ease;
+    }
+
+    .camera-card:hover .camera-preview .placeholder-icon {
+      color: rgba(245, 158, 11, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <i class="fa-solid fa-camera-rotate"></i>
+        <div class="brand-text">
+          <h1>Imou Camera Manager</h1>
+          <p>Audio Configuration Tools & ONVIF Control Panel</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-secondary" onclick="openCameraModal(false)">
+          <i class="fa-solid fa-plus-circle"></i> Add Camera
+        </button>
+        <button class="btn btn-secondary" onclick="document.getElementById('csv-import-input').click()">
+          <i class="fa-solid fa-file-import"></i> Import CSV
+        </button>
+        <button class="btn btn-secondary" onclick="exportCSV()">
+          <i class="fa-solid fa-file-export"></i> Export CSV
+        </button>
+        <button class="btn btn-danger" id="btn-mass-fix" onclick="massFixAll()">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Mass Fix All to AAC
+        </button>
+      </div>
+      <input type="file" id="csv-import-input" accept=".csv" style="display: none;" onchange="importCSV(event)">
+    </header>
+
+    <!-- Cameras Grid -->
+    <section>
+      <h2 class="panel-title" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-list-check"></i> Monitored Cameras</h2>
+      <div class="cameras-grid" id="cameras-container">
+        <!-- Loader during initial fetch -->
+        <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+          <i class="fa-solid fa-circle-notch spinner" style="font-size: 2.5rem; color: var(--accent-orange)"></i>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal details -->
+  <div class="modal-backdrop" id="config-modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title-text">Camera Audio Profiles</h3>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modal-body-content">
+        <!-- Rendered config items will go here -->
+      </div>
+      <div style="text-align: right;">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Form Modal (Add / Edit) -->
+  <div class="modal-backdrop" id="camera-modal" onclick="closeCameraModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="camera-modal-title">Add New Camera</h3>
+        <button class="modal-close" onclick="closeCameraModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="camera-form" onsubmit="saveCamera(event)" style="display: flex; flex-direction: column; gap: 15px;">
+          <input type="hidden" id="original-ip">
+          <div class="input-group">
+            <label for="cam-name">Camera Nickname (optional)</label>
+            <input type="text" id="cam-name" placeholder="e.g. Front Gate, Living Room">
+          </div>
+          <div class="input-group">
+            <label for="cam-ip">IP Address</label>
+            <input type="text" id="cam-ip" placeholder="e.g. 192.168.1.19" required>
+          </div>
+          <div class="input-group">
+            <label for="cam-port">Port</label>
+            <input type="number" id="cam-port" value="80" required>
+          </div>
+          <div class="input-group">
+            <label for="cam-user">Username</label>
+            <input type="text" id="cam-user" value="admin" required>
+          </div>
+          <div class="input-group">
+            <label for="cam-pass">Password / Safety Code</label>
+            <input type="password" id="cam-pass" placeholder="Safety Code" required>
+          </div>
+          <div id="modal-error-message" style="color: var(--accent-red); font-size: 0.85rem; display: none;"></div>
+          <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeCameraModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-camera-submit">
+              <i class="fa-solid fa-circle-check"></i> Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let camerasList = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchCameras();
+    });
+
+    // Fetches cameras list
+    function fetchCameras() {
+      fetch(`${API_BASE}/cameras`)
+        .then(res => res.json())
+        .then(cameras => {
+          camerasList = cameras;
+          renderCameras(cameras);
+        })
+        .catch(err => {
+          console.error("Error fetching cameras:", err);
+          document.getElementById('cameras-container').innerHTML = `
+            <div class="empty-state">
+              <i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-red)"></i>
+              <h3>Failed to connect to backend server</h3>
+              <p>Please check if the service is running properly on your Synology NAS.</p>
+            </div>
+          `;
+        });
+    }
+
+    // Renders codec badges
+    function renderCodecs(encodings) {
+      if (!encodings || encodings.length === 0) {
+        return '<span class="codec-badge none">None</span>';
+      }
+      return encodings.map(enc => {
+        const cleanEnc = enc.toUpperCase().trim();
+        const badgeClass = cleanEnc === 'AAC' ? 'codec-aac' : 'codec-other';
+        return `<span class="codec-badge ${badgeClass}">${cleanEnc}</span>`;
+      }).join('');
+    }
+
+    // Renders camera grid
+    function renderCameras(cameras) {
+      const container = document.getElementById('cameras-container');
+      if (cameras.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-solid fa-video-slash"></i>
+            <h3>No cameras added yet</h3>
+            <p>Click "Add Camera" in the header to add your Imou camera by inputting its IP and Safety Code.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      cameras.forEach(cam => {
+        const card = document.createElement('div');
+        card.className = `camera-card ${cam.online ? 'online' : 'offline'}`;
+        
+        const displayName = cam.name || cam.model || 'Unknown Model';
+        const subTitle = cam.name ? cam.model : '';
+        
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <h3 class="camera-title">${displayName}</h3>
+              ${subTitle ? `<span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 2px;">${subTitle}</span>` : ''}
+              <span class="camera-ip">${cam.ip}:${cam.port || 80}</span>
+            </div>
+            <span class="status-badge ${cam.online ? 'online' : 'offline'}">${cam.online ? 'Online' : 'Offline'}</span>
+          </div>
+          
+          <div class="camera-preview">
+            <i class="fa-solid fa-video placeholder-icon"></i>
+            ${cam.online ? `<img src="/api/cameras/snapshot?ip=${cam.ip}&v=${cam.lastSnapshot || 0}" alt="Camera snapshot" onerror="this.style.display='none'">` : ''}
+          </div>
+          
+          <div class="card-body">
+            <div class="info-row">
+              <span>Manufacturer:</span>
+              <span>${cam.manufacturer || 'Unknown'}</span>
+            </div>
+            <div class="info-row">
+              <span>Firmware:</span>
+              <span>${cam.firmware || 'N/A'}</span>
+            </div>
+            <div class="info-row">
+              <span>Serial Number:</span>
+              <span>${cam.serial || 'N/A'}</span>
+            </div>
+            <div class="info-row">
+              <span>Audio Codecs:</span>
+              <span>${renderCodecs(cam.encodings)}</span>
+            </div>
+            ${cam.error ? `<div style="color: var(--accent-red); font-size: 0.75rem; margin-top: 5px;">${cam.error}</div>` : ''}
+          </div>
+          
+          <div class="card-actions">
+            <button class="btn btn-secondary" onclick="viewConfig('${cam.ip}')" ${!cam.online ? 'disabled' : ''}>
+              <i class="fa-solid fa-gears"></i> View Config
+            </button>
+            <button class="btn btn-primary" onclick="fixAudio('${cam.ip}', this)" ${!cam.online ? 'disabled' : ''}>
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Fix Audio
+            </button>
+          </div>
+          <div class="card-actions" style="margin-top: 8px;">
+            <button class="btn btn-secondary" onclick="openCameraModal(true, '${cam.ip}')" style="flex: 1;">
+              <i class="fa-solid fa-pen-to-square"></i> Edit
+            </button>
+            <button class="btn btn-secondary btn-delete-icon" onclick="deleteCamera('${cam.ip}')" title="Delete Camera">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Modal Control: Open Form Modal
+    function openCameraModal(isEdit, ip = '') {
+      const modal = document.getElementById('camera-modal');
+      const title = document.getElementById('camera-modal-title');
+      const originalIpInput = document.getElementById('original-ip');
+      const nameInput = document.getElementById('cam-name');
+      const ipInput = document.getElementById('cam-ip');
+      const portInput = document.getElementById('cam-port');
+      const userInput = document.getElementById('cam-user');
+      const passInput = document.getElementById('cam-pass');
+      const errorMsg = document.getElementById('modal-error-message');
+      
+      errorMsg.style.display = 'none';
+      errorMsg.innerText = '';
+      
+      if (isEdit) {
+        title.innerText = 'Edit Camera Details';
+        const cam = camerasList.find(c => c.ip === ip);
+        if (cam) {
+          originalIpInput.value = cam.ip;
+          nameInput.value = cam.name || '';
+          ipInput.value = cam.ip;
+          portInput.value = cam.port || 80;
+          userInput.value = cam.username || 'admin';
+          passInput.value = cam.password || '';
+        }
+      } else {
+        title.innerText = 'Add New Camera';
+        originalIpInput.value = '';
+        nameInput.value = '';
+        ipInput.value = '';
+        portInput.value = '80';
+        userInput.value = 'admin';
+        passInput.value = '';
+      }
+      
+      modal.classList.add('active');
+    }
+
+    // Modal Control: Close Form Modal
+    function closeCameraModal(e) {
+      if (e && e.target !== document.getElementById('camera-modal')) return;
+      document.getElementById('camera-modal').classList.remove('active');
+    }
+
+    // Save camera (Add or Edit) handler
+    function saveCamera(e) {
+      e.preventDefault();
+      const originalIp = document.getElementById('original-ip').value.trim();
+      const name = document.getElementById('cam-name').value.trim();
+      const ip = document.getElementById('cam-ip').value.trim();
+      const port = document.getElementById('cam-port').value.trim();
+      const username = document.getElementById('cam-user').value.trim();
+      const password = document.getElementById('cam-pass').value.trim();
+      
+      const submitBtn = document.getElementById('btn-camera-submit');
+      const originalHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch spinner"></i> Saving...`;
+      
+      const errorMsg = document.getElementById('modal-error-message');
+      errorMsg.style.display = 'none';
+
+      const payload = { ip, name, port, username, password };
+      if (originalIp) {
+        payload.originalIp = originalIp;
+      }
+
+      fetch(`${API_BASE}/cameras`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(res => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+        if (res.success) {
+          closeCameraModal();
+          fetchCameras();
+        } else {
+          errorMsg.innerText = res.error || 'Failed to save camera';
+          errorMsg.style.display = 'block';
+        }
+      })
+      .catch(err => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+        console.error(err);
+        errorMsg.innerText = "Network error occurred when trying to connect to the camera.";
+        errorMsg.style.display = 'block';
+      });
+    }
+
+    // Delete camera handler
+    function deleteCamera(ip) {
+      if (!confirm(`Are you sure you want to remove the camera at ${ip}?`)) return;
+      
+      fetch(`${API_BASE}/cameras?ip=${ip}`, {
+        method: 'DELETE'
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (res.success) {
+          fetchCameras();
+        } else {
+          alert("Failed to delete camera.");
+        }
+      });
+    }
+
+    // Fetch config options and open modal
+    function viewConfig(ip) {
+      const modal = document.getElementById('config-modal');
+      const modalBody = document.getElementById('modal-body-content');
+      document.getElementById('modal-title-text').innerText = `Camera Audio Profiles (${ip})`;
+      
+      modalBody.innerHTML = `
+        <div style="text-align: center; padding: 2rem;">
+          <i class="fa-solid fa-circle-notch spinner" style="font-size: 2rem; color: var(--accent-orange)"></i>
+          <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">Querying camera configurations...</p>
+        </div>
+      `;
+      modal.classList.add('active');
+
+      fetch(`${API_BASE}/cameras/config?ip=${ip}`)
+      .then(res => res.json())
+      .then(res => {
+        if (res.success && res.configs && res.configs.length > 0) {
+          modalBody.innerHTML = '';
+          res.configs.forEach(cfg => {
+            const div = document.createElement('div');
+            div.className = 'config-profile';
+            div.innerHTML = `
+              <h4>${cfg.name || cfg.token}</h4>
+              <div class="info-row"><span>Token:</span><span>${cfg.token}</span></div>
+              <div class="info-row"><span>Encoding:</span><span style="color: ${cfg.encoding === 'AAC' ? 'var(--accent-green)' : 'var(--accent-orange)'}">${cfg.encoding}</span></div>
+              <div class="info-row"><span>Bitrate:</span><span>${cfg.bitrate} kbps</span></div>
+              <div class="info-row"><span>Sample Rate:</span><span>${cfg.samplerate} kHz</span></div>
+              <div class="info-row"><span>Use Count:</span><span>${cfg.use_count}</span></div>
+            `;
+            modalBody.appendChild(div);
+          });
+        } else {
+          modalBody.innerHTML = `<div style="color: var(--accent-red); padding: 1rem; text-align: center;">Error: ${res.error || 'Failed to query details.'}</div>`;
+        }
+      })
+      .catch(err => {
+        modalBody.innerHTML = `<div style="color: var(--accent-red); padding: 1rem; text-align: center;">Connection to camera failed.</div>`;
+      });
+    }
+
+    // Individual camera fix handler
+    function fixAudio(ip, btn) {
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch spinner"></i> Fixing...`;
+
+      fetch(`${API_BASE}/cameras/fix?ip=${ip}`, {
+        method: 'POST'
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        if (res.success) {
+          alert(`Success: Audio config updated to AAC. The camera will soft-reboot its audio services now.`);
+          fetchCameras();
+        } else {
+          alert(`Error: ${res.error || 'Failed to apply configuration'}`);
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        alert("An error occurred while connecting to the camera to apply fixes.");
+      });
+    }
+
+    // Mass fix handler
+    function massFixAll() {
+      if (!confirm("Are you sure you want to run mass configuration? This will configure all online cameras to use AAC audio format. This triggers a soft-reboot of their audio feeds.")) return;
+      
+      const massBtn = document.getElementById('btn-mass-fix');
+      const originalHtml = massBtn.innerHTML;
+      massBtn.disabled = true;
+      massBtn.innerHTML = `<i class="fa-solid fa-circle-notch spinner"></i> Running Mass Fix...`;
+
+      fetch(`${API_BASE}/cameras/mass-fix`, {
+        method: 'POST'
+      })
+      .then(res => res.json())
+      .then(res => {
+        massBtn.disabled = false;
+        massBtn.innerHTML = originalHtml;
+        if (res.success) {
+          let summary = "Mass configuration complete!\n\n";
+          res.results.forEach(r => {
+            if (r.success) {
+              summary += `✅ ${r.ip}: Success (Configured to AAC)\n`;
+            } else {
+              summary += `❌ ${r.ip}: Failed (${r.error})\n`;
+            }
+          });
+          alert(summary);
+          fetchCameras();
+        } else {
+          alert("Mass configuration execution encountered a failure.");
+        }
+      })
+      .catch(err => {
+        massBtn.disabled = false;
+        massBtn.innerHTML = originalHtml;
+        alert("Network error sending mass-fix request.");
+      });
+    }
+
+    function closeModal() {
+      document.getElementById('config-modal').classList.remove('active');
+    }
+
+    function exportCSV() {
+      window.location.href = `${API_BASE}/cameras/export`;
+    }
+
+    function importCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const csvText = evt.target.result;
+        
+        fetch(`${API_BASE}/cameras/import`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/csv' },
+          body: csvText
+        })
+        .then(res => res.json())
+        .then(res => {
+          if (res.success) {
+            alert(`Successfully imported ${res.imported_count} cameras!`);
+            fetchCameras();
+          } else {
+            alert(`Error importing CSV: ${res.error}`);
+          }
+          e.target.value = '';
+        })
+        .catch(err => {
+          console.error(err);
+          alert("Failed to import CSV file due to network error.");
+          e.target.value = '';
+        });
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>

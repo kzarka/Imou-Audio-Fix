@@ -1,0 +1,53 @@
+#!/bin/sh
+
+PKG_DIR="/var/packages/ImouAudioControl"
+TARGET_DIR="${PKG_DIR}/target"
+PID_FILE="${PKG_DIR}/var/ImouAudioControl.pid"
+LOG_FILE="${PKG_DIR}/var/ImouAudioControl.log"
+
+case "$1" in
+    start)
+        if [ -f "${PID_FILE}" ]; then
+            if kill -0 $(cat "${PID_FILE}") 2>/dev/null; then
+                echo "Service is already running."
+                exit 0
+            fi
+            rm -f "${PID_FILE}"
+        fi
+        
+        # Start Python web server in background
+        mkdir -p "${PKG_DIR}/var"
+        /usr/bin/python3 "${TARGET_DIR}/web_server.py" > "${LOG_FILE}" 2>&1 &
+        echo $! > "${PID_FILE}"
+        echo "Service started."
+        exit 0
+        ;;
+    stop)
+        if [ -f "${PID_FILE}" ]; then
+            kill $(cat "${PID_FILE}") 2>/dev/null
+            rm -f "${PID_FILE}"
+            echo "Service stopped."
+        else
+            echo "Service is not running."
+        fi
+        exit 0
+        ;;
+    status)
+        if [ -f "${PID_FILE}" ]; then
+            if kill -0 $(cat "${PID_FILE}") 2>/dev/null; then
+                echo "Service is running."
+                exit 0
+            fi
+        fi
+        echo "Service is stopped."
+        exit 3
+        ;;
+    log)
+        echo "${LOG_FILE}"
+        exit 0
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|status|log}"
+        exit 1
+        ;;
+esac

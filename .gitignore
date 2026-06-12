@@ -1,0 +1,19 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local test outputs and snapshots
+test_snapshot.jpg
+snapshot.jpg
+spk_build/package/snapshots/
+
+# Writable package runtime database (local dev copy)
+spk_build/package/cameras.json
+
+# Built packages and temporary tgz archives
+spk_build/package.tgz
+
+# OS files
+.DS_Store
+Thumbs.db
